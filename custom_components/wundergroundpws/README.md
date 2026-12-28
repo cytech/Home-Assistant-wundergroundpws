@@ -20,7 +20,7 @@ _If the forecast is not displayed in the weather card after upgrading from v2.x.
 
 [Prerequisites](#installation-prerequisites)
 
-[Weather Underground PWS API Key](#weather-underground-pws-api-key)
+[Weather Underground API Key](#weather-underground-api-key)
 
 [Installation](#installation)
 
@@ -45,21 +45,13 @@ install and use the software.
 - **_wundergroundpws v2.X.X is a redesigned integration and not an upgrade to earlier versions._**
   SEE [Upgrade](#upgrade) section for instructions.
 - wundergroundpws v2.3.X requires Home Assistant Version 2026.5 or greater
-- Registered and active Weather Underground personal weather station API key
+- A Weather Underground Station ID (the public API key is built in)
 [Back to top](#top)
 
-# Weather Underground PWS API Key
-Free API keys are only issued to registered and active Weather Underground personal weather station users.
-To use this integration, you need a Weather Underground personal weather station API key and Station ID.
-To get a free API key:
-1) You must have a personal weather station registered and uploading data to Weather Underground.
-    a) Join weather Underground
-    b) Sign In
-    c) My Profile -> My Weather Stations
-    d) Add a New PWS
-2) get API key at  https://www.wunderground.com/member/api-keys.
-
-Please consider this when using the following information.
+# Weather Underground API Key
+The integration uses Weather Underground's public website API key, so you do not
+need to create or enter a private API key. You only need your Station ID
+(case-sensitive; not the station key or name).
 [Back to top](#top)
 
 
@@ -89,7 +81,7 @@ Copy the contents of the custom_components directory from the extracted file int
 
 1. In Home Assistant Settings, select DEVICES & SERVICES, then ADD INTEGRATION.
 2. Select the "wundergroundpws" integration.
-3. Enter your Weather Underground API key and your Station ID (Case Sensitive. Must match the station ID (NOT the station KEY or NAME) of your Wunderground device)
+3. Enter your Station ID (case-sensitive; it must match the station ID, not the station key or name)
 and submit.
 4. After the integration setup is complete, you can select "Configure" to change:
 
@@ -98,7 +90,7 @@ and submit.
 * Forecast sensors are not created by default. They will be created if you enable "Create Forecast Sensors" in the integration "Configure".
 * Forecast sensors will then be created but are disabled. To enable, goto the integration - entities and select the sensors you would like and enable them.
 
-Multiple instances can be created by repeating the above steps with a different StationID and or/API Key.
+Multiple instances can be created by repeating the above steps with a different StationID.
 Note that every instance requires it's own set of API calls, so be aware of exceeding the Weather Underground Personal API rate limit.
 Each instance calls every 5 minutes or 288 times a day.
 [Back to top](#top)
@@ -133,9 +125,9 @@ Reconfigure any lovelace cards, automations, scripts, etc to reflect new sensor 
 [Back to top](#top)
 
 # Reauthication
-If your Weather Underground PWS API key expires or changes, the WundergroundPWS integration will fail to load and will show Entity is currently unavailable.  
-To Enter a new valid API key, go to Home Assistant Settings and under repairs select the WundergroundPWS Repair for Authentication expired.  
-Enter a new Valid API Key (and Station ID if necessary) and select Submit.  
+If the Station ID changes or the public API key is rejected, the WundergroundPWS integration will fail to load and will show Entity is currently unavailable.  
+To update the Station ID, go to Home Assistant Settings and under repairs select the WundergroundPWS Repair for Authentication expired.  
+Enter the Station ID and select Submit.  
 Reconfigure can also be accessed under Settings - Devices & services and select the WundergroundPWS integration.  
 
 # Configure
@@ -170,10 +162,6 @@ Override Longitude coordinate for weather forecast.
 
 # Description of terms and variables
 ```yaml
-api_key:
-  description: The API key for Weather Underground. See above for details.
-  required: true
-  type: string
 pws_id:
   description: You must enter a Personal Weather Station ID.
                The station id will be used to display current weather conditions.
@@ -299,32 +287,32 @@ longitude:
  narrative:
    unique_id: <PWS_ID>,narrative_<day>f
    entity_id: sensor.<pws_id>_weather_summary_<day>
-   description: A human-readable weather forecast for Day. (<day> Variations 0, 1, 2, 3, 4)
+   description: A human-readable weather forecast for Day. (<day> Variations 0 through 9)
  qpfSnow:
    unique_id: <pws_id>,qpfsnow_<day>f
    entity_id: sensor.<pws_id>_snow_amount_<day>
-   description: Forecasted snow intensity. (<day> Variations 0, 1, 2, 3, 4)
+   description: Forecasted snow intensity. (<day> Variations 0 through 9)
 #   Forecast daypart
  narrative:
-   unique_id: <PWS_ID>,narrative_<daypart>fdp
+   unique_id: <PWS_ID>,narrative_<suffix>fdp
    entity_id: sensor.<pws_id>_forecast_summary_<suffix>
-   description: A human-readable weather forecast for Day. (suffix Variations 0d, 1n, 2d, 3n, 4d, 5n, 6d, 7n, 8d, 9n)
+   description: A human-readable weather forecast. Suffix is days in the future and day/night: 0d, 0n, 1d, 1n, 2d, 2n, …, 9d, 9n
  qpf:
-   unique_id: <pws_id>,qpf_<daypart>fdp
+   unique_id: <pws_id>,qpf_<suffix>fdp
    entity_id: sensor.<pws_id>_precipitation_amount_<suffix>
-   description: Forecasted precipitation intensity. (suffix Variations 0d, 1n, 2d, 3n, 4d, 5n, 6d, 7n, 8d, 9n)
+   description: Forecasted precipitation intensity. (suffix Variations 0d, 0n, 1d, 1n, 2d, 2n, …, 9d, 9n)
  precipChance:
-   unique_id: <pws_id>,precipchance_<daypart>fdp
+   unique_id: <pws_id>,precipchance_<suffix>fdp
    entity_id: sensor.<pws_id>_precipitation_probability_<suffix>
-   description: Forecasted precipitation probability in %. (suffix Variations 0d, 1n, 2d, 3n, 4d, 5n, 6d, 7n, 8d, 9n)
+   description: Forecasted precipitation probability in %. (suffix Variations 0d, 0n, 1d, 1n, 2d, 2n, …, 9d, 9n)
  temperature:
-   unique_id: <pws_id>,temperature<daypart>fdp
+   unique_id: <pws_id>,temperature_<suffix>fdp
    entity_id: sensor.<pws_id>_forecast_temperature_<suffix>
-   description: Forecasted temperature. (suffix Variations 0d, 1n, 2d, 3n, 4d, 5n, 6d, 7n, 8d, 9n)
+   description: Forecasted temperature. (suffix Variations 0d, 0n, 1d, 1n, 2d, 2n, …, 9d, 9n)
  windSpeed:
-   unique_id: <pws_id>,windspeed_<daypart>fdp
+   unique_id: <pws_id>,windspeed_<suffix>fdp
    entity_id: sensor.<pws_id>_average_wind_<suffix>
-   description: Forecasted wind speed. (suffix Variations 0d, 1n, 2d, 3n, 4d, 5n, 6d, 7n, 8d, 9n)
+   description: Forecasted wind speed. (suffix Variations 0d, 0n, 1d, 1n, 2d, 2n, …, 9d, 9n)
 ```
 
 All the conditions listed above will be updated every 5 minutes.

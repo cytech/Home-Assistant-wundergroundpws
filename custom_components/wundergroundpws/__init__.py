@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Final
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_API_KEY, CONF_LATITUDE, CONF_LONGITUDE, Platform
+from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.util import json as json_util
@@ -48,7 +48,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         unit_system = API_IMPERIAL
 
     config = WundergroundPWSUpdateCoordinatorConfig(
-        api_key=entry.data[CONF_API_KEY],
         pws_id=entry.data[CONF_PWS_ID],
         numeric_precision=entry.options[CONF_NUMERIC_PRECISION],
         unit_system_api=unit_system_api,

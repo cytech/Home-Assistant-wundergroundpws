@@ -101,21 +101,16 @@ class WundergroundPWSSensor(CoordinatorEntity, SensorEntity):
 
         if forecast_day is not None:
             if description.feature == FEATURE_FORECAST_DAYPART:
-                self._attr_unique_id = f"{self.coordinator.pws_id},{description.key}_{forecast_day}fdp".lower()
-                if forecast_day in range(
-                    0, MAX_FORECAST_DAYS * 2, 2
-                ):  # [0, 2, 4, 6, 8]  days
-                    self.entity_id = generate_entity_id(
-                        entity_id_format,
-                        f"{self.coordinator.pws_id}_{description.name}_{forecast_day}d",
-                        hass=coordinator.hass,
-                    )
-                else:  # nights
-                    self.entity_id = generate_entity_id(
-                        entity_id_format,
-                        f"{self.coordinator.pws_id}_{description.name}_{forecast_day}n",
-                        hass=coordinator.hass,
-                    )
+                # API dayparts alternate day/night. Public keys count days in
+                # the future: 0d/0n today, 1d/1n tomorrow, and so on.
+                # Keep forecast_day as the API array index for data lookup.
+                suffix = f"{forecast_day // 2}{'d' if forecast_day % 2 == 0 else 'n'}"
+                self._attr_unique_id = f"{self.coordinator.pws_id},{description.key}_{suffix}fdp".lower()
+                self.entity_id = generate_entity_id(
+                    entity_id_format,
+                    f"{self.coordinator.pws_id}_{description.name}_{suffix}",
+                    hass=coordinator.hass,
+                )
             else:  # forecast outside daypart
                 self._attr_unique_id = f"{self.coordinator.pws_id},{description.key}_{forecast_day}f".lower()
                 self.entity_id = generate_entity_id(

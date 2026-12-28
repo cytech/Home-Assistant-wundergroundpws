@@ -48,6 +48,7 @@ from .const import (
     FIELD_FORECAST_WINDDIRECTIONCARDINAL,
     FIELD_FORECAST_WINDSPEED,
     LENGTHUNIT,
+    MAX_FORECAST_DAYS,
     MANUFACTURER,
     PRESSUREUNIT,
     SPEEDUNIT,
@@ -171,7 +172,7 @@ class WUWeather(CoordinatorEntity, WeatherEntity):
 
     def _forecast(self) -> list[Forecast]:
         """Return the forecast in native units."""
-        days = [0, 2, 4, 6, 8]
+        days = list(range(0, MAX_FORECAST_DAYS * 2, 2))
         if self.coordinator.get_forecast("temperature", 0) is None:
             days[0] += 1
         if self.coordinator._calendarday is True:

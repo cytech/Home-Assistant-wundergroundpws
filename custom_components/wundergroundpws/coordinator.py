@@ -25,6 +25,7 @@ from homeassistant.util.unit_system import METRIC_SYSTEM
 
 from .const import (
     DEFAULT_TIMEOUT,
+    PUBLIC_API_KEY,
     FIELD_CONDITION_HUMIDITY,
     FIELD_CONDITION_WINDDIR,
     FIELD_DAYPART,
@@ -46,7 +47,7 @@ _RESOURCECURRENT = (
     "https://api.weather.com/v2/pws/observations/current?stationId={stationId}"
 )
 _RESOURCEFORECAST = (
-    "https://api.weather.com/v3/wx/forecast/daily/5day?geocode={latitude},{longitude}"
+    "https://api.weather.com/v3/wx/forecast/daily/10day?geocode={latitude},{longitude}"
 )
 
 MIN_TIME_BETWEEN_UPDATES = timedelta(minutes=5)
@@ -56,7 +57,6 @@ MIN_TIME_BETWEEN_UPDATES = timedelta(minutes=5)
 class WundergroundPWSUpdateCoordinatorConfig:
     """Class representing coordinator configuration."""
 
-    api_key: str
     pws_id: str
     numeric_precision: str
     unit_system_api: str
@@ -80,7 +80,7 @@ class WundergroundPWSUpdateCoordinator(DataUpdateCoordinator):
     ) -> None:
         """Initialize."""
         self._hass = hass
-        self._api_key = config.api_key
+        self._api_key = PUBLIC_API_KEY
         self._pws_id = config.pws_id
         self._numeric_precision = config.numeric_precision
         self._unit_system_api = config.unit_system_api

@@ -8,7 +8,6 @@
     "step": {
       "user": {
         "data": {
-          "api_key": "API密钥",
           "name": "姓名",
           "pws_id": "个人气象站 ID（区分大小写）"
         },

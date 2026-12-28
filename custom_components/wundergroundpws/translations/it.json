@@ -8,7 +8,6 @@
     "step": {
       "user": {
         "data": {
-          "api_key": "Chiave dell'API",
           "name": "Nome",
           "pws_id": "ID stazione meteorologica personale (con distinzione tra maiuscole e minuscole)"
         },

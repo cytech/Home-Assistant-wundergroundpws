@@ -8,7 +8,6 @@
     "step": {
       "user": {
         "data": {
-          "api_key": "clé API",
           "name": "Nom",
           "pws_id": "ID personnel de la station météo (sensible à la casse)"
         },

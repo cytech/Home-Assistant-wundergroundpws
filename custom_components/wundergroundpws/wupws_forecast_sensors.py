@@ -34,7 +34,7 @@ forecast_sensor_descriptions = [
         value_fn=lambda data, _: cast(float, data),
         entity_registry_enabled_default=False,
     ),
-    # forecast daypart 5 day
+    # forecast daypart 10 day
     # cloudCover: dayOrNight: daypartName: iconCode: iconCodeExtend: *narrative: *precipChance: precipType: *qpf:
     # qpfSnow: qualifierCode: qualifierPhrase: relativeHumidity: snowRange: *temperature: temperatureHeatIndex:
     # temperatureWindChill: thunderCategory: thunderIndex: uvDescription: uvIndex: windDirection: windDirectionCardinal:
