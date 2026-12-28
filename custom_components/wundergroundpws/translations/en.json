@@ -8,11 +8,9 @@
     "step": {
       "user": {
         "data": {
-          "api_key": "API Key",
-          "name": "Name",
-          "pws_id": "Station ID (Case Sensitive ID, NOT Station Key)"
+          "pws_id": "Station ID (case-sensitive; not the station key or name)"
         },
-        "description": "Set up WundergroundPWS integration. To generate API key go to https://www.wunderground.com/member/api-keys",
+        "description": "Enter your Weather Underground Station ID. The public API key is built in.",
         "title": "WundergroundPWS"
       }
     }
@@ -21,8 +19,6 @@
     "step": {
       "init": {
         "data": {
-          "api_key": "API key",
-          "pws_id": "Station ID (Case Sensitive ID, NOT Station Key)",
           "forecast_sensors": "Create Forecast Sensors ?",
           "numeric_precision": "Numeric Precision",
           "lang": "Language",

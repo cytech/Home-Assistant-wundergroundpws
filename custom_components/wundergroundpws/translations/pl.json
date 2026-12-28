@@ -8,7 +8,6 @@
     "step": {
       "user": {
         "data": {
-          "api_key": "Klucz API",
           "name": "Nazwa",
           "pws_id": "Identyfikator PWS - własnej stacji pogodowej (wielkość liter ma znaczenie)"
         },

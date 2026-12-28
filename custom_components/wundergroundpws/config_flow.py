@@ -12,7 +12,7 @@ from homeassistant.config_entries import ConfigFlowResult
 from .exceptions import InvalidApiKeyError, InvalidStationIdError, InvalidApiResponseError
 
 from homeassistant import config_entries
-from homeassistant.const import CONF_API_KEY, CONF_LATITUDE, CONF_LONGITUDE
+from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.config_validation import latitude, longitude
@@ -29,6 +29,7 @@ from .const import (
     DEFAULT_NUMERIC_PRECISION,
     DEFAULT_TIMEOUT,
     DOMAIN,
+    PUBLIC_API_KEY,
     FIELD_LATITUDE,
     FIELD_LONGITUDE,
     FIELD_OBSERVATIONS,
@@ -64,10 +65,7 @@ class WundergroundPWSFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             existing_entry = self._get_reauth_entry()
             return self.async_update_reload_and_abort(
                 existing_entry,
-                data={
-                    CONF_API_KEY: user_input[CONF_API_KEY],
-                    CONF_PWS_ID: user_input[CONF_PWS_ID]
-                },
+                data={CONF_PWS_ID: user_input[CONF_PWS_ID]},
                 reason="reauth_successful",
             )
 
@@ -75,8 +73,9 @@ class WundergroundPWSFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="reauth_confirm",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_API_KEY, default=self._entry_data.get('api_key')): str,
-                    vol.Required(CONF_PWS_ID, default=self._entry_data.get('pws_id')): str,
+                    vol.Required(
+                        CONF_PWS_ID, default=self._entry_data.get(CONF_PWS_ID)
+                    ): str,
                 }
             ),
             errors=errors or {},
@@ -95,30 +94,32 @@ class WundergroundPWSFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             Dictionary with response data if successful, empty dict on error.
 
         Raises:
-            InvalidApiKeyError: If API key is invalid or missing.
+            InvalidApiKeyError: If the public API key is rejected.
             InvalidStationIdError: If station ID is invalid or missing.
             Exception: For other unexpected errors.
         """
-        if user_input[CONF_API_KEY] is None or user_input[CONF_API_KEY] == "":
-            raise InvalidApiKeyError("Invalid API key")
-
-        if user_input[CONF_PWS_ID] is None or user_input[CONF_PWS_ID] == "":
+        pws_id = user_input.get(CONF_PWS_ID)
+        if pws_id is None or not str(pws_id).strip():
             raise InvalidStationIdError("Invalid Station ID")
+        pws_id = str(pws_id).strip()
 
         session = async_create_clientsession(self.hass)
-        pws_id = user_input[CONF_PWS_ID]
-        api_key = user_input[CONF_API_KEY]
         headers = {
             "Accept-Encoding": "gzip",
             "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36",
         }
 
         async with timeout(DEFAULT_TIMEOUT):
-            url = (
-                f"https://api.weather.com/v2/pws/observations/current?stationId={pws_id}&format=json&units=e"
-                f"&apiKey={api_key}"
+            response = await session.get(
+                "https://api.weather.com/v2/pws/observations/current",
+                params={
+                    "stationId": pws_id,
+                    "format": "json",
+                    "units": "e",
+                    "apiKey": PUBLIC_API_KEY,
+                },
+                headers=headers,
             )
-            response = await session.get(url, headers=headers)
 
         if response.status != HTTPStatus.OK:
             if response.status == HTTPStatus.UNAUTHORIZED:
@@ -142,7 +143,22 @@ class WundergroundPWSFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             )
             raise InvalidApiResponseError("Unknown API Error")
 
-        return await response.json()
+        result = await response.json()
+        if not isinstance(result, dict):
+            raise InvalidApiResponseError("Invalid API response")
+        observations = result.get(FIELD_OBSERVATIONS)
+        if (
+            not isinstance(observations, list)
+            or not observations
+            or not isinstance(observations[0], dict)
+        ):
+            raise InvalidApiResponseError("Invalid API response")
+        observation = observations[0]
+        if not all(
+            key in observation for key in ("stationID", FIELD_LATITUDE, FIELD_LONGITUDE)
+        ):
+            raise InvalidApiResponseError("Invalid API response")
+        return result
 
     async def async_step_user(self, user_input=None):
         """Handle a flow initiated by the user."""
@@ -168,10 +184,7 @@ class WundergroundPWSFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 
             return self.async_create_entry(
                 title=station_id,
-                data={
-                    CONF_API_KEY: user_input[CONF_API_KEY],
-                    CONF_PWS_ID: user_input[CONF_PWS_ID],
-                },
+                data={CONF_PWS_ID: station_id},
                 options={
                     CONF_LATITUDE: latitude,
                     CONF_LONGITUDE: longitude,
@@ -190,7 +203,6 @@ class WundergroundPWSFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_API_KEY): str,
                     vol.Required(CONF_PWS_ID): str,
                 }
             ),

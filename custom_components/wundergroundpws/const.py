@@ -25,6 +25,7 @@ from homeassistant.components.weather import (
 )
 
 DOMAIN = "wundergroundpws"
+PUBLIC_API_KEY: Final = "f6d2efe5720d47ea92efe5720df7eaa8"
 MANUFACTURER = "WundergroundPWS"
 NAME = "WundergroundPWS"
 CONF_ATTRIBUTION = "Data provided by the WUnderground weather service"
@@ -166,7 +167,7 @@ DEFAULT_NUMERIC_PRECISION = "none"
 DEFAULT_LANG = "en-US"
 DEFAULT_CALENDARDAYTEMPERATURE = False
 DEFAULT_FORECAST_SENSORS = False
-MAX_FORECAST_DAYS: Final = 5
+MAX_FORECAST_DAYS: Final = 10
 API_IMPERIAL: Final = "imperial"
 API_METRIC: Final = "metric"
 API_URL_IMPERIAL: Final = "e"
